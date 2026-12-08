@@ -1,5 +1,8 @@
 % Auto-generated numbers come from tables/macros.tex (src/make_tables.py).
 
+% defined before the text so this full-width table lands on the page after the section starts
+\maybeinput{tables/main_kvasir}
+
 \subsection{Baseline Comparison on Kvasir v2}
 Table~\ref{tab:main} compares all methods on the Kvasir v2 test set with eight classification evaluators and
 three efficiency evaluators; Fig.~\ref{fig:bars} visualises accuracy, macro-F1 and MCC on both classification
@@ -13,8 +16,6 @@ neighbouring frames are near-duplicates. The value of the design lies elsewhere:
 accurate when frames are degraded (Section~\ref{sec:robust}), and a stronger backbone (e.g.\ ViT-B/16 or
 DenseNet-121) could be dropped into Stage 2 without changing the rest of the pipeline. The training curves in Fig.~\ref{fig:curves} show that every pretrained
 network converges within the 5-epoch budget, so the comparison is not biased by under-training.
-
-\maybeinput{tables/main_kvasir}
 
 Because the test sets contain about 1,200--1,600 images, accuracy differences of one or two points are within
 sampling noise. Table~\ref{tab:stats} therefore reports bootstrap 95\% confidence intervals and exact McNemar tests

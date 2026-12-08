@@ -113,28 +113,31 @@ detection (CAD) research a common yardstick. Larger collections followed, namely
 \cite{borgli2020hyperkvasir} and GastroVision \cite{jha2023gastrovision}, together with polyp sets that carry
 pixel-level masks, Kvasir-SEG \cite{jha2020kvasirseg} and CVC-ClinicDB \cite{bernal2015cvc}. Systematic reviews and
 meta-analyses consistently find CNNs ahead of conventional machine learning for gastric cancer and colorectal lesion
-detection \cite{frontiers2026, wjg2025}.
+detection \cite{frontiers2026}. Work on colon biopsy images shows the same shift: discrete-wavelet features grouped by
+fuzzy C-means clustering \cite{babu2022dwt} gave way to deep CNN features classified by a Bayesian-optimised SVM
+\cite{babu2021colon}.
 
 \subsection{Architectural Evolution in Endoscopic Vision}
 The first GI-lesion classifiers simply reused networks designed for natural images \cite{krizhevsky2012imagenet}.
-VGG \cite{simonyan2014very} and the Inception family \cite{szegedy2015going, szegedy2016rethinking} extracted
+VGG \cite{simonyan2014very} and the Inception family \cite{szegedy2015going} extracted
 features at several scales, but their size, memory demand and slow inference limited clinical adoption. Skip
 connections in ResNet \cite{he2016deep} and feature concatenation in DenseNet \cite{huang2017densely} made much
 deeper models trainable and improved robustness on Kvasir \cite{mdpi2023sensors}; one study combined ResNet-152 with
 class activation mapping, reporting accuracy above 93\% together with localisation of the discriminative regions
 \cite{mdpi2023sensors, selvaraju2017grad}.
 
-For delineating lesions, U-Net \cite{ronneberger2015u} is the usual segmentation architecture, while two-stage
-detectors such as Faster R-CNN \cite{ren2015faster} and Mask R-CNN \cite{he2017mask} localise polyps and ulcers with
-boxes or instance masks, generally at the price of lower throughput.
+For delineating lesions, U-Net \cite{ronneberger2015u} is the usual segmentation architecture, and several deep
+segmentation models have been compared directly on gastrointestinal endoscopic lesions \cite{reddy2024gilesion}.
+Two-stage detectors such as Faster R-CNN \cite{ren2015faster} localise polyps and ulcers with bounding boxes,
+generally at the price of lower throughput.
 
 \subsection{Real-Time Processing and Ensemble Techniques}
 Since the endoscopist steers instruments using live feedback, lightweight models are attractive: MobileNetV2
 \cite{sandler2018mobilenetv2} and EfficientNet \cite{tan2019efficientnet} rely on depthwise-separable convolutions
-and compound scaling to keep cost low. Hybrid ensembles bring in global context from heavier backbones
-\cite{mdpi2024ensemble}, and single-stage detectors such as YOLOv4 \cite{bochkovskiy2020yolov4} avoid a separate
-region-proposal step. Training on skewed medical data calls for Adam-type optimisers
-\cite{kingma2014adam, loshchilov2019adamw} and re-weighted losses such as Focal Loss \cite{lin2017focal}. Vision
+and compound scaling to keep cost low. Hierarchical multi-scale attention adds global context to convolutional
+encoders, as shown for brain-tumour segmentation \cite{ramasamy2025hmsa}, and single-stage detectors such as YOLOv4
+\cite{bochkovskiy2020yolov4} avoid a separate region-proposal step. Training on skewed medical data calls for
+decoupled weight decay \cite{loshchilov2019adamw} and re-weighted losses such as Focal Loss \cite{lin2017focal}. Vision
 Transformers \cite{dosovitskiy2020image} model global context well, but their compute and latency make them hard to
 use in real-time endoscopy.
 
@@ -149,7 +152,10 @@ tissue), while early flat pre-cancerous lesions are scarce in datasets such as K
 Grad-CAM heat-maps are seldom \emph{checked} against expert lesion annotations.
 \end{enumerate}
 A further weakness is that nearly all published systems classify each frame on its own, which leaves them exposed to
-the transient artifacts (motion blur, specular flashes, bubbles) that are common in live video.
+the transient artifacts (motion blur, specular flashes, bubbles) that are common in live video. Existing video work
+on capsule and GI endoscopy has mostly targeted summarisation, discarding redundant frames through deep feature
+matching and motion analysis \cite{sushma2021wce, sushma2023gisum}, rather than using temporal context to stabilise
+lesion classification.
 
 \subsection{Comparison with Baseline Architectures \& State-of-the-Art}
 Table~\ref{tab:comparison} lists the trade-offs reported in the literature next to the results of the proposed
@@ -162,7 +168,7 @@ system measured here (Section~\ref{sec:results}).
 \begin{tabular}{lllcc}
 \toprule
 \textbf{Reference Framework} & \textbf{Analysis Modality} & \textbf{Primary Optimization Focus} & \textbf{Typical Accuracy} & \textbf{Real-Time Efficiency} \\ \midrule
-VGG-16 / Inception \cite{simonyan2014very, szegedy2016rethinking} & Static image & Multi-scale feature extraction & $\sim$85--88\% & Low FPS \\
+VGG-16 / Inception \cite{simonyan2014very, szegedy2015going} & Static image & Multi-scale feature extraction & $\sim$85--88\% & Low FPS \\
 ResNet-152 + CAM \cite{mdpi2023sensors} & Static image & Discriminative lesion localisation & $>$93\% & Medium FPS \\
 MobileNetV2 / EfficientNet \cite{sandler2018mobilenetv2, tan2019efficientnet} & Static image & High-throughput processing & $\sim$90\% & High FPS \\
 YOLOv4 \cite{bochkovskiy2020yolov4} & Static detection & Rapid bounding-box generation & $\sim$91\% & Very high FPS \\
@@ -400,17 +406,6 @@ Kvasir-SEG and CVC-ClinicDB.
 \input{sections/conclusion}
 
 % =====================================================================
-\section*{Author Contributions}
-Both student authors contributed equally to this work. \textbf{Nikhil Sanjay} collected and explored the four
-databases, built the data-preparation and stratified-split pipeline, implemented the classical SIFT-BoVW+SVM baseline
-and the eight CNN/Transformer baselines, and ran the robustness and cross-database evaluation of the baselines.
-\textbf{Andrew Tom Mathew} designed and implemented the proposed cascade (MobileNetV2 gate, ResNet-50 feature
-extractor, Bi-LSTM with temporal attention and focal loss), the synthetic clip and artifact simulation, the
-efficiency measurements and the Grad-CAM localisation study. Both authors carried out the literature review,
-analysed the results, wrote the paper and prepared the presentation and poster. \textbf{Tripty Singh}
-supervised the project.
-
-% =====================================================================
 \begin{thebibliography}{40}
 
 \bibitem{pogorelov2017kvasir}
@@ -431,8 +426,11 @@ J. Bernal et al., ``WM-DOVA maps for accurate polyp highlighting in colonoscopy:
 \bibitem{frontiers2026}
 J. Liu, D. Li, Y. Zhuo, and S. Zhang, ``Deep learning for detecting early gastric cancer with white-light endoscopy: a systematic review and meta-analysis,'' \emph{Frontiers in Artificial Intelligence}, vol. 9, Art. no. 1734591, 2026.
 
-\bibitem{wjg2025}
-Y.-Y. Wang, B. Liu, and J.-H. Wang, ``Application of deep learning-based convolutional neural networks in gastrointestinal disease endoscopic examination,'' \emph{World Journal of Gastroenterology}, vol. 31, no. 36, Art. no. 111137, 2025.
+\bibitem{babu2022dwt}
+T. Babu, T. Singh, D. Gupta, and S. Hameed, ``Optimized cancer detection on various magnified histopathological colon images based on DWT features and FCM clustering,'' \emph{Turkish Journal of Electrical Engineering and Computer Sciences}, vol. 30, no. 1, pp. 1--17, 2022, doi: 10.3906/elk-2108-23.
+
+\bibitem{babu2021colon}
+T. Babu, T. Singh, D. Gupta, and S. Hameed, ``Colon cancer prediction on histological images using deep learning features and Bayesian optimized SVM,'' \emph{Journal of Intelligent \& Fuzzy Systems}, vol. 41, no. 5, pp. 5275--5286, 2021, doi: 10.3233/JIFS-189850.
 
 \bibitem{lowe2004sift}
 D. G. Lowe, ``Distinctive Image Features from Scale-Invariant Keypoints,'' \emph{International Journal of Computer Vision}, vol. 60, no. 2, pp. 91--110, 2004.
@@ -455,9 +453,6 @@ K. Simonyan and A. Zisserman, ``Very Deep Convolutional Networks for Large-Scale
 \bibitem{szegedy2015going}
 C. Szegedy et al., ``Going Deeper with Convolutions,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2015, pp. 1--9.
 
-\bibitem{szegedy2016rethinking}
-C. Szegedy et al., ``Rethinking the Inception Architecture for Computer Vision,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2016, pp. 2818--2826.
-
 \bibitem{he2016deep}
 K. He, X. Zhang, S. Ren, and J. Sun, ``Deep Residual Learning for Image Recognition,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2016, pp. 770--778.
 
@@ -473,11 +468,11 @@ R. R. Selvaraju et al., ``Grad-CAM: Visual Explanations from Deep Networks via G
 \bibitem{ronneberger2015u}
 O. Ronneberger, P. Fischer, and T. Brox, ``U-Net: Convolutional Networks for Biomedical Image Segmentation,'' in \emph{Medical Image Computing and Computer-Assisted Intervention (MICCAI)}, 2015, pp. 234--241.
 
+\bibitem{reddy2024gilesion}
+K. Sai Chandana Reddy, K. Dheeraj Reddy, L. E. Sree Sai Praneeth Goud, T. Singh, and K. Afnaan, ``Comparative Analysis of Deep Learning Methods for Lesion Segmentation in Gastrointestinal Endoscopic Images,'' in \emph{Proc. 1st Int. Conf. for Women in Computing (InCoWoCo)}, 2024, pp. 1--7, doi: 10.1109/InCoWoCo64194.2024.10863211.
+
 \bibitem{ren2015faster}
 S. Ren, K. He, R. Girshick, and J. Sun, ``Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks,'' \emph{Advances in Neural Information Processing Systems}, vol. 28, 2015.
-
-\bibitem{he2017mask}
-K. He, G. Gkioxari, P. Doll{\'a}r, and R. Girshick, ``Mask R-CNN,'' in \emph{Proc. IEEE Int. Conf. Computer Vision (ICCV)}, 2017, pp. 2961--2969.
 
 \bibitem{sandler2018mobilenetv2}
 M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, ``MobileNetV2: Inverted Residuals and Linear Bottlenecks,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2018, pp. 4510--4520.
@@ -485,14 +480,11 @@ M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, ``MobileNetV2: Inve
 \bibitem{tan2019efficientnet}
 M. Tan and Q. Le, ``EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks,'' in \emph{International Conference on Machine Learning (ICML)}, 2019, pp. 6105--6114.
 
-\bibitem{mdpi2024ensemble}
-V. Aadiwal, V. Tanwar, B. Sharma, and D. P. Yadav, ``Gastrointestinal Lesion Detection Using Ensemble Deep Learning Through Global Contextual Information,'' \emph{Bioengineering}, vol. 12, no. 12, Art. no. 1329, 2025.
+\bibitem{ramasamy2025hmsa}
+G. Ramasamy, T. Singh, X. Yuan, and G. R. Naik, ``HMSA-Net: A Hierarchical Multi-Scale Attention Network for Brain Tumor Segmentation From Multi-Modal MRI,'' \emph{IEEE Access}, vol. 13, pp. 167672--167683, 2025, doi: 10.1109/ACCESS.2025.3606560.
 
 \bibitem{bochkovskiy2020yolov4}
 A. Bochkovskiy, C. Y. Wang, and H. Y. M. Liao, ``YOLOv4: Optimal Speed and Accuracy of Object Detection,'' \emph{arXiv preprint arXiv:2004.10934}, 2020.
-
-\bibitem{kingma2014adam}
-D. P. Kingma and J. Ba, ``Adam: A Method for Stochastic Optimization,'' in \emph{International Conference on Learning Representations (ICLR)}, 2015.
 
 \bibitem{loshchilov2019adamw}
 I. Loshchilov and F. Hutter, ``Decoupled Weight Decay Regularization,'' in \emph{International Conference on Learning Representations (ICLR)}, 2019.
@@ -505,6 +497,12 @@ T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Doll{\'a}r, ``Focal Loss for Den
 
 \bibitem{dosovitskiy2020image}
 A. Dosovitskiy et al., ``An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale,'' in \emph{International Conference on Learning Representations (ICLR)}, 2021.
+
+\bibitem{sushma2021wce}
+B. Sushma and P. Aparna, ``Summarization of Wireless Capsule Endoscopy Video Using Deep Feature Matching and Motion Analysis,'' \emph{IEEE Access}, vol. 9, pp. 13691--13703, 2021, doi: 10.1109/ACCESS.2020.3044759.
+
+\bibitem{sushma2023gisum}
+B. Sushma and P. Aparna, ``Automated Summarization of Gastrointestinal Endoscopy Video,'' in \emph{Computer, Communication, and Signal Processing. AI, Knowledge Engineering and IoT for Smart Systems}, IFIP Advances in Information and Communication Technology, Springer, 2023, pp. 27--35, doi: 10.1007/978-3-031-39811-7\_3.
 
 \bibitem{hochreiter1997lstm}
 S. Hochreiter and J. Schmidhuber, ``Long Short-Term Memory,'' \emph{Neural Computation}, vol. 9, no. 8, pp. 1735--1780, 1997.
