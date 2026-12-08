@@ -31,19 +31,21 @@
 \IEEEauthorblockA{\textit{Department of Computer Science} \\
 \textit{Amrita School of Computing}\\
 Bengaluru, India \\
-BL.EN.U4CSE23239}
+BL.EN.U4CSE23239 \\
+{\footnotesize bl.en.u4cse23239@bl.students.amrita.edu}}
 \and
 \IEEEauthorblockN{Andrew Tom Mathew}
 \IEEEauthorblockA{\textit{Department of Computer Science} \\
 \textit{Amrita School of Computing}\\
 Bengaluru, India \\
-BL.EN.U4CSE23269}
+BL.EN.U4CSE23269 \\
+{\footnotesize bl.en.u4cse23269@bl.students.amrita.edu}}
 \and
-\IEEEauthorblockN{Dr. Tripty Singh}
+\IEEEauthorblockN{Tripty Singh}
 \IEEEauthorblockA{\textit{Department of Computer Science} \\
-\textit{Amrita School of Computing,} \\
-\textit{Bengaluru, India}
-}
+\textit{Amrita School of Computing}\\
+Bengaluru, India \\
+{\footnotesize tripty\_singh@blr.amrita.edu}}
 }
 
 \maketitle
@@ -52,13 +54,14 @@ BL.EN.U4CSE23269}
 Finding abnormalities in gastrointestinal (GI) endoscopy is a prerequisite for targeted biopsy of early gastric
 ulcers and carcinomas. Deep networks score highly on public benchmarks such as Kvasir, yet three obstacles keep them
 from clinical use: tight real-time budgets, heavily skewed class distributions and short-lived camera artifacts that
-trigger false alarms. We propose a cascaded spatio-temporal system. A small MobileNetV2 gate screens every frame and
+trigger false alarms. This paper proposes a cascaded spatio-temporal system. A small MobileNetV2 gate screens every frame and
 discards those that look anatomically normal; only the remaining frames reach a ResNet-50 feature extractor, and the
 features of a sliding window of $k=5$ frames are checked for temporal consistency by a bidirectional LSTM (Bi-LSTM).
-Focal loss counters class imbalance and Grad-CAM supplies visual explanations. We compare the system with a classical
+Focal loss counters class imbalance and Grad-CAM supplies visual explanations. The system is compared with a classical
 SIFT bag-of-visual-words + SVM pipeline and eight ImageNet-pretrained CNN/Transformer baselines (AlexNet, VGG-16,
 GoogLeNet, ResNet-50, DenseNet-121, MobileNetV2, EfficientNet-B0, ViT-B/16) on \emph{four} public databases (Kvasir v2,
-GastroVision, Kvasir-SEG, CVC-ClinicDB) using ten performance evaluators. On Kvasir v2 the cascade attains
+GastroVision, Kvasir-SEG, CVC-ClinicDB) using fifteen performance evaluators (nine for classification, three for
+efficiency and three for explainability). On Kvasir v2 the cascade attains
 \Rpropacc\% accuracy and \Rpropmcc\% MCC, \Rgapbest\ points under the strongest single-frame model (\Rbestbase,
 \Rbestbaseacc\%). Its benefit emerges on degraded input: when a transient artifact hits the current frame it still
 reaches \Rrobtransient\%, against \Rrobbestbaseacc\% for the most robust single-frame baseline. The temporally smoothed
@@ -94,8 +97,9 @@ $\rightarrow$ Bi-LSTM) whose gate threshold is chosen to retain $\geq$99.5\% of 
 normal frames skip the expensive stages.
 \item A synthetic video protocol that converts still-image databases into 5-frame clips with simulated camera motion
 and four families of endoscopic artifacts, enabling a controlled study of temporal robustness.
-\item A broad baseline comparison of nine methods on four public databases with ten performance evaluators, including
-efficiency (parameters, GMACs, FPS), cross-database generalisation and quantitative Grad-CAM localisation.
+\item A broad baseline comparison of nine methods on four public databases with fifteen performance evaluators (nine
+for classification, three for efficiency and three for Grad-CAM localisation), complemented by statistical significance
+tests and a cross-database generalisation test.
 \end{enumerate}
 
 % =====================================================================
@@ -137,8 +141,8 @@ use in real-time endoscopy.
 \subsection{Core Research Gaps}
 Three gaps still separate benchmark accuracy from dynamic clinical use:
 \begin{enumerate}
-\item \textbf{Throughput during live inference:} ensembles and Transformers reach high accuracy on still images, but
-their cost makes strict latency and frame-rate targets difficult to meet.
+\item \textbf{Computational cost during live inference:} ensembles and Transformers reach high accuracy on still
+images, but their per-frame cost makes strict latency and frame-rate targets difficult to meet.
 \item \textbf{Class imbalance and rare pathologies:} cross-entropy favours the majority classes (e.g.\ normal
 tissue), while early flat pre-cancerous lesions are scarce in datasets such as Kvasir.
 \item \textbf{Limited clinical explainability:} accurate classifiers rarely justify a decision spatially, and
@@ -162,7 +166,7 @@ VGG-16 / Inception \cite{simonyan2014very, szegedy2016rethinking} & Static image
 ResNet-152 + CAM \cite{mdpi2023sensors} & Static image & Discriminative lesion localisation & $>$93\% & Medium FPS \\
 MobileNetV2 / EfficientNet \cite{sandler2018mobilenetv2, tan2019efficientnet} & Static image & High-throughput processing & $\sim$90\% & High FPS \\
 YOLOv4 \cite{bochkovskiy2020yolov4} & Static detection & Rapid bounding-box generation & $\sim$91\% & Very high FPS \\
-\textbf{Proposed system} & \textbf{Spatio-temporal} & \textbf{Gated sequential lesion tracking} & \textbf{\Rpropacc\%} & \textbf{\Rcasgmacs\ GMACs/frame} \\ \bottomrule
+\textbf{Proposed system} & \textbf{Spatio-temporal} & \textbf{Gated sequential lesion tracking} & \textbf{\Rpropacc\%} & \textbf{\Rcasgmacs\ GMACs, \Rcasfps\ FPS} \\ \bottomrule
 \end{tabular}
 \end{table*}
 
@@ -197,19 +201,19 @@ pairs from the two external polyp databases.}
 \label{fig:datasets}
 \end{figure*}
 
-We implemented the pipeline in PyTorch 2 with torchvision ImageNet weights and ran it on an Apple M5 GPU (Metal/MPS
+The pipeline is implemented in PyTorch 2 with torchvision ImageNet weights and runs on an Apple M5 GPU (Metal/MPS
 backend) in mixed FP16 precision. Augmentation, artifact simulation and clip construction run on the GPU, which
-removes the data-loading bottleneck. Code, configuration and logs are released with the paper.
+removes the data-loading bottleneck. The code, configuration files and training logs accompany this paper.
 
 % =====================================================================
-\section{Proposed System Design}
+\section{Proposed Methodology}
 \label{sec:system_design}
 
 Considering the clinical constraints of high-throughput endoscopy and the imbalanced nature of GI disease, the system
 is designed as a cascaded, spatio-temporal diagnosis pipeline (Fig.~\ref{fig:architecture}).
 
 \subsection{Synthetic Clips from Still Images}
-Because the databases hold only still images, we build short pseudo-videos from them. Each image $I$ becomes a
+Because the databases hold only still images, short pseudo-videos are built from them. Each image $I$ becomes a
 $k=5$-frame clip $\{I_{t-4},\dots,I_t\}$: a random per-clip velocity in rotation ($\le$4$^\circ$/frame), zoom
 ($\le$3\%/frame) and translation ($\le$3\%/frame) is integrated backwards from the current frame $I_t$, giving a smooth
 simulated camera path. Any frame of the clip may then be swapped for a degraded version drawn from four artifact models
@@ -266,7 +270,7 @@ followed by a pointwise linear combination with a $1 \times 1$ kernel $P$:
     G_{k,l,n} = \sum_{m} P_{m,n} \cdot \hat{G}_{k,l,m}.
 \end{equation}
 A frame with $s_t<\tau$ receives the gate's most probable \emph{normal} class and leaves the pipeline, which lowers
-the average latency.
+the average compute per frame.
 
 \textbf{Stage 2 -- spatial features.} A frame with $s_t\ge\tau$ goes to a ResNet-50 whose globally pooled output is
 a 2048-d feature vector $f_t$; the vectors of the latest $k$ frames are kept in a first-in-first-out buffer.
@@ -304,7 +308,7 @@ Focal Loss
 \end{equation}
 where $p_t$ is the predicted probability of the true class, $\gamma=2$ reduces the weight of easy examples and
 $\alpha_t$ is a tempered inverse-frequency class weight ($\alpha_c\propto 1/\sqrt{n_c}$, normalised to mean 1). The
-loss is computed from log-softmax outputs for numerical stability. We optimise with AdamW \cite{loshchilov2019adamw}
+loss is computed from log-softmax outputs for numerical stability. Optimisation uses AdamW \cite{loshchilov2019adamw}
 (weight decay $10^{-2}$, decoupled from the gradient step), a batch size of 32 and a \emph{differential learning
 rate}, $10^{-4}$ for the pretrained backbone and $10^{-3}$ for the new classifier head, so that ImageNet features are
 not forgotten. After a 10\% linear warm-up the rate follows cosine annealing \cite{loshchilov2017sgdr}:
@@ -312,15 +316,25 @@ not forgotten. After a 10\% linear warm-up the rate follows cosine annealing \ci
     \eta_t = \eta_{min} + \frac{1}{2}(\eta_{max} - \eta_{min})\left(1 + \cos\left(\frac{T_{cur}}{T_{max}}\pi\right)\right),
 \end{equation}
 where $T_{cur}$ is the current step and $T_{max}$ the total number of steps. Pretrained networks converge quickly on
-these data (Fig.~\ref{fig:curves}), so we train for 5 epochs on Kvasir and 4 on GastroVision and keep the checkpoint
-with the best validation macro-F1.
+these data (Fig.~\ref{fig:curves}), so training runs for 5 epochs on Kvasir and 4 on GastroVision, and the
+checkpoint with the best validation macro-F1 is kept.
 
 \subsection{Phase 3: Training the Temporal Stage}
-With Stages 1--2 frozen, we generate three synthetic clips per training image (one on GastroVision, to save time),
-apply augmentation, corrupt each frame with probability 0.3 and cache the ResNet-50 features. The Bi-LSTM is then
+With Stages 1--2 frozen, three synthetic clips are generated per training image (one on GastroVision, to save
+time); the clips are augmented, each frame is corrupted with probability 0.3, and the ResNet-50 features are cached. The Bi-LSTM is then
 trained on these cached features for 40 epochs with focal loss, AdamW (lr $10^{-3}$, cosine annealing) and random
 temporal reversal; model selection uses validation clips that are half clean and half corrupted. Separating the
 expensive CNN from the recurrent model in this way shortens temporal training from hours to seconds.
+Fig.~\ref{fig:lstmcurve} shows the validation macro-F1 of the Bi-LSTM during training: it is already close to its
+final value after a few epochs on Kvasir and settles after about 20 epochs on the harder GastroVision data, so the
+40-epoch budget is sufficient.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_bilstm_curve.pdf}
+\caption{Validation macro-F1 of the Stage-3 Bi-LSTM per training epoch on the two classification databases.}
+\label{fig:lstmcurve}
+\end{figure}
 
 \textbf{Gate threshold.} Missing a lesion costs far more than running Stage 2 needlessly, so $\tau$ is set on the
 validation data to the \emph{largest} value that still lets $\ge$99.5\% of abnormal frames through
@@ -355,7 +369,7 @@ augmentation, optimiser, schedule and epoch budget as the proposed stages but wi
 \cite{sandler2018mobilenetv2}, EfficientNet-B0 \cite{tan2019efficientnet} and ViT-B/16 \cite{dosovitskiy2020image}.
 
 \subsection{Performance Evaluators}
-With $TP, TN, FP, FN$ computed per class (one-vs-rest) and macro-averaged, we report: Accuracy;
+With $TP, TN, FP, FN$ computed per class (one-vs-rest) and macro-averaged, nine classification evaluators are reported: Accuracy;
 Precision $=TP/(TP+FP)$; Recall (sensitivity) $=TP/(TP+FN)$; F1 $=2PR/(P+R)$; Specificity $=TN/(TN+FP)$; balanced
 accuracy (mean per-class recall); the area under the one-vs-rest ROC curve (AUC); Cohen's $\kappa$; and the Matthews
 Correlation Coefficient, which remains informative under class imbalance \cite{chicco2020mcc}:
@@ -363,9 +377,10 @@ Correlation Coefficient, which remains informative under class imbalance \cite{c
     \text{MCC} = \frac{TP \cdot TN - FP \cdot FN}{\sqrt{D}},
 \end{equation}
 where $D = (TP+FP)(TP+FN)(TN+FP)(TN+FN)$; for $K>2$ classes the multi-class generalisation computed from the full
-confusion matrix is used. Efficiency is measured by parameter count, GMACs per frame and batch-1 throughput (FPS) on
-the GPU after warm-up. Explainability is quantified against expert masks by the pointing-game hit rate
-\cite{zhang2018pointing}, the fraction of CAM energy inside the mask and the IoU of the CAM thresholded at 0.5.
+confusion matrix is used. Three efficiency evaluators are used: parameter count, GMACs per frame and batch-1 throughput (FPS), measured on
+the GPU and on the CPU after warm-up. Three explainability evaluators compare Grad-CAM with the expert masks: the
+pointing-game hit rate \cite{zhang2018pointing}, the fraction of CAM energy inside the mask and the IoU of the CAM
+thresholded at 0.5.
 
 \subsection{Test Protocols}
 \emph{Clean}: the current frame is the unmodified test image (single-frame baselines see exactly the standard test
@@ -383,6 +398,17 @@ Kvasir-SEG and CVC-ClinicDB.
 \section{Conclusion}
 \label{sec:conclusion}
 \input{sections/conclusion}
+
+% =====================================================================
+\section*{Author Contributions}
+Both student authors contributed equally to this work. \textbf{Nikhil Sanjay} collected and explored the four
+databases, built the data-preparation and stratified-split pipeline, implemented the classical SIFT-BoVW+SVM baseline
+and the eight CNN/Transformer baselines, and ran the robustness and cross-database evaluation of the baselines.
+\textbf{Andrew Tom Mathew} designed and implemented the proposed cascade (MobileNetV2 gate, ResNet-50 feature
+extractor, Bi-LSTM with temporal attention and focal loss), the synthetic clip and artifact simulation, the
+efficiency measurements and the Grad-CAM localisation study. Both authors carried out the literature review,
+analysed the results, wrote the paper and prepared the presentation and poster. \textbf{Tripty Singh}
+supervised the project.
 
 % =====================================================================
 \begin{thebibliography}{40}
@@ -403,10 +429,10 @@ D. Jha et al., ``Kvasir-SEG: A Segmented Polyp Dataset,'' in \emph{Proc. Int. Co
 J. Bernal et al., ``WM-DOVA maps for accurate polyp highlighting in colonoscopy: Validation vs. saliency maps from physicians,'' \emph{Computerized Medical Imaging and Graphics}, vol. 43, pp. 99--111, 2015.
 
 \bibitem{frontiers2026}
-X. Wang et al., ``Deep learning for detecting early gastric cancer with white-light endoscopy: a systematic review and meta-analysis,'' \emph{Frontiers in Artificial Intelligence}, Jan. 2026.
+J. Liu, D. Li, Y. Zhuo, and S. Zhang, ``Deep learning for detecting early gastric cancer with white-light endoscopy: a systematic review and meta-analysis,'' \emph{Frontiers in Artificial Intelligence}, vol. 9, Art. no. 1734591, 2026.
 
 \bibitem{wjg2025}
-Y. Chen et al., ``Application of deep learning-based convolutional neural networks in gastrointestinal disease endoscopic examination,'' \emph{World Journal of Gastroenterology}, vol. 31, no. 36, Sep. 2025.
+Y.-Y. Wang, B. Liu, and J.-H. Wang, ``Application of deep learning-based convolutional neural networks in gastrointestinal disease endoscopic examination,'' \emph{World Journal of Gastroenterology}, vol. 31, no. 36, Art. no. 111137, 2025.
 
 \bibitem{lowe2004sift}
 D. G. Lowe, ``Distinctive Image Features from Scale-Invariant Keypoints,'' \emph{International Journal of Computer Vision}, vol. 60, no. 2, pp. 91--110, 2004.
@@ -439,7 +465,7 @@ K. He, X. Zhang, S. Ren, and J. Sun, ``Deep Residual Learning for Image Recognit
 G. Huang, Z. Liu, L. Van Der Maaten, and K. Q. Weinberger, ``Densely Connected Convolutional Networks,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR)}, 2017, pp. 4700--4708.
 
 \bibitem{mdpi2023sensors}
-M. U. Rahman et al., ``Endoscopic Image Classification Based on Explainable Deep Learning,'' \emph{Sensors}, vol. 23, no. 6, p. 3176, 2023.
+D. Mukhtorov, M. Rakhmonova, S. Muksimova, and Y.-I. Cho, ``Endoscopic Image Classification Based on Explainable Deep Learning,'' \emph{Sensors}, vol. 23, no. 6, Art. no. 3176, 2023.
 
 \bibitem{selvaraju2017grad}
 R. R. Selvaraju et al., ``Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization,'' in \emph{Proc. IEEE Int. Conf. Computer Vision (ICCV)}, 2017, pp. 618--626.
@@ -460,7 +486,7 @@ M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, ``MobileNetV2: Inve
 M. Tan and Q. Le, ``EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks,'' in \emph{International Conference on Machine Learning (ICML)}, 2019, pp. 6105--6114.
 
 \bibitem{mdpi2024ensemble}
-A. Ahmed et al., ``Gastrointestinal Lesion Detection Using Ensemble Deep Learning Through Global Contextual Information,'' \emph{Bioengineering}, vol. 12, no. 1, 2024.
+V. Aadiwal, V. Tanwar, B. Sharma, and D. P. Yadav, ``Gastrointestinal Lesion Detection Using Ensemble Deep Learning Through Global Contextual Information,'' \emph{Bioengineering}, vol. 12, no. 12, Art. no. 1329, 2025.
 
 \bibitem{bochkovskiy2020yolov4}
 A. Bochkovskiy, C. Y. Wang, and H. Y. M. Liao, ``YOLOv4: Optimal Speed and Accuracy of Object Detection,'' \emph{arXiv preprint arXiv:2004.10934}, 2020.

@@ -3,7 +3,7 @@
   "ds": "kvasir",
   "model": "classical",
   "name": "SIFT-BoVW+SVM",
-  "train_time_s": 74.15145707130432,
+  "train_time_s": 63.372483015060425,
   "test": {
     "acc": 0.7725,
     "bal_acc": 0.7725,

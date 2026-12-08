@@ -3,7 +3,7 @@
   "ds": "gastrovision",
   "model": "classical",
   "name": "SIFT-BoVW+SVM",
-  "train_time_s": 258.04705905914307,
+  "train_time_s": 76.71171927452087,
   "test": {
     "acc": 0.6494496189669772,
     "bal_acc": 0.42189524115526184,

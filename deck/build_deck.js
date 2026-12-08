@@ -126,9 +126,11 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
   s.addText([
     { text: "A cascaded spatio-temporal framework benchmarked on four public databases", options: { breakLine: true, italic: true } },
     { text: " ", options: { breakLine: true } },
-    { text: "Nikhil Sanjay (BL.EN.U4CSE23239)  ·  Andrew Tom Mathew (BL.EN.U4CSE23269)", options: { breakLine: true } },
-    { text: "Guide: Dr. Tripty Singh  ·  Department of CSE, Amrita School of Computing, Bengaluru" },
-  ], { placeholder: "body" });
+    { text: "Nikhil Sanjay (BL.EN.U4CSE23239)  ·  bl.en.u4cse23239@bl.students.amrita.edu", options: { breakLine: true } },
+    { text: "Andrew Tom Mathew (BL.EN.U4CSE23269)  ·  bl.en.u4cse23269@bl.students.amrita.edu", options: { breakLine: true } },
+    { text: "Guide: Tripty Singh  ·  tripty_singh@blr.amrita.edu", options: { breakLine: true } },
+    { text: "Department of CSE, Amrita School of Computing, Bengaluru" },
+  ], { placeholder: "body", fontSize: 16 });
   s.addNotes("Introduce the team and the one-line idea: a fast gate filters normal frames, a ResNet-50 + Bi-LSTM verifies suspicious frames over time, so the system stays accurate when individual frames are blurred or flashed.");
 
   // ------------------------------------------------------------------ 2 problem
@@ -147,7 +149,7 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
     txt(s, h, { x: x + 1.15, y: y + 0.3, w: 4.5, h: 0.6, fontSize: 20, bold: true, color: C.text2, valign: "middle", objectName: `gap-head-${i}` });
     txt(s, b, { x: x + 1.15, y: y + 1.0, w: 4.5, h: 1.1, fontSize: 16, color: C.text1, valign: "top", objectName: `gap-body-${i}` });
   });
-  s.addNotes("Clinical motivation: early gastric lesions are subtle and detection depends on endoscopist skill and fatigue. False negatives cost lives; false positives cause unnecessary biopsies. Our literature review found four gaps; the first three come from published work, the fourth is the one our temporal design targets.");
+  s.addNotes("Clinical motivation: early gastric lesions are subtle and detection depends on endoscopist skill and fatigue. False negatives cost lives; false positives cause unnecessary biopsies. The literature review identified four gaps; the first three come from published work, and the fourth is the one the temporal design targets.");
 
   // ------------------------------------------------------------------ 3 architecture
   pres.addSection({ title: "Method" });
@@ -191,7 +193,7 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
     txt(s, h, { x: 8.6, y: 1.55 + i * 1.6, w: 4.1, h: 0.45, fontSize: 18, bold: true, color: C.text2, objectName: `clip-head-${i}` });
     txt(s, b, { x: 8.6, y: 2.0 + i * 1.6, w: 4.1, h: 1.0, fontSize: 15, color: C.text1, valign: "top", objectName: `clip-body-${i}` });
   });
-  s.addNotes("Public databases contain still images, so we synthesise short clips. The frames before the current one follow a smooth simulated camera trajectory, and any frame can be hit by one of four artifact types. This lets us test exactly the failure mode the temporal stage is designed for.");
+  s.addNotes("Public databases contain still images, so short clips are synthesised from them. The frames before the current one follow a smooth simulated camera trajectory, and any frame can be hit by one of four artifact types. This makes it possible to test exactly the failure mode the temporal stage is designed for.");
 
   // ------------------------------------------------------------------ 5 databases
   pres.addSection({ title: "Experimental setup" });
@@ -210,10 +212,10 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
     txt(s, `${k} · ${role}`, { x: x + 0.2, y: 2.75, w: 2.5, h: 0.75, fontSize: 13, color: C.text1, valign: "top", objectName: `db-role-${i}` });
   });
   picture(s, "fig_deck_samples", { x: 0.6, y: 3.8, w: 12.1, h: 3.0, center: true });
-  s.addNotes("Kvasir v2 is the primary benchmark. GastroVision tests generalisation on a larger, imbalanced database with gastric findings. Kvasir-SEG and CVC-ClinicDB have expert polyp masks and are never trained on: we use them for cross-database testing and to score Grad-CAM. All splits are stratified 70/15/15.");
+  s.addNotes("Kvasir v2 is the primary benchmark. GastroVision tests generalisation on a larger, imbalanced database with gastric findings. Kvasir-SEG and CVC-ClinicDB have expert polyp masks and are never used for training: they serve for cross-database testing and for scoring Grad-CAM. All splits are stratified 70/15/15.");
 
   // ------------------------------------------------------------------ 6 baselines + evaluators
-  s = content("Nine baselines, ten performance evaluators", "Experimental setup");
+  s = content("Nine baselines, fifteen performance evaluators", "Experimental setup");
   card(s, 0.6, 1.5, 5.9, 4.4, C.background2, "baselines-card");
   txt(s, "Baselines (same data, augmentation, optimiser, epochs)", { x: 0.9, y: 1.7, w: 5.4, h: 0.5, fontSize: 18, bold: true, color: C.text2, objectName: "baselines-head" });
   txt(s, [
@@ -231,7 +233,7 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
     { text: "Robustness: accuracy under 4 artifact types and a random artifact stream", options: { bullet: true, breakLine: true } },
     { text: "Explainability: Grad-CAM pointing game, energy-in-mask, IoU vs expert masks", options: { bullet: true } },
   ], { x: 7.1, y: 2.35, w: 5.4, h: 4.0, fontSize: 16, color: C.text1, paraSpaceAfter: 10, valign: "top", objectName: "metrics-list" });
-  s.addNotes("Every deep baseline is ImageNet-pretrained and fine-tuned with exactly the same pipeline, so differences come from the architecture. MCC is our headline metric because it stays informative under class imbalance.");
+  s.addNotes("Every deep baseline is ImageNet-pretrained and fine-tuned with exactly the same pipeline, so differences come from the architecture. MCC is the headline metric because it stays informative under class imbalance.");
 
   // ------------------------------------------------------------------ 7 Kvasir comparison (native chart)
   pres.addSection({ title: "Results" });
@@ -250,9 +252,9 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
     stat(s, 9.4, 1.6, 3.3, `${pct(kv.proposed.acc)}%`, "proposed accuracy on the Kvasir v2 test set (1,200 images)", C.accent1, "kv-acc");
     stat(s, 9.4, 3.3, 3.3, `${pct(kv.proposed.mcc)}%`, "MCC; macro-F1 " + pct(kv.proposed.f1) + "%, AUC " + pct(kv.proposed.auc) + "%", C.text2, "kv-mcc");
     const ns = (MAC.Rsigns || "").split(", ").filter(Boolean).length;
-    stat(s, 9.4, 5.0, 3.3, `${ns} of 8`, `deep baselines statistically tied with ours (McNemar p ≥ 0.05); only ${MAC.Rsigbetter || "–"} is significantly better`, C.accent5, "kv-sig");
+    stat(s, 9.4, 5.0, 3.3, `${ns} of 8`, `deep baselines statistically tied with the proposed system (McNemar p ≥ 0.05); only ${MAC.Rsigbetter || "–"} is significantly better`, C.accent5, "kv-sig");
   }
-  s.addNotes(`Hand-crafted SIFT features reach about ${kv.classical ? pct(kv.classical.acc) : "–"}%; deep networks reach about 88-93%. On clean, curated still images our cascade is level with its own ResNet-50 backbone and a little below the best model; with clean, near-identical frames the temporal stage has nothing extra to exploit. The advantage of the design shows on degraded frames, which is the next slide.`);
+  s.addNotes(`Hand-crafted SIFT features reach about ${kv.classical ? pct(kv.classical.acc) : "–"}%; deep networks reach about 88-93%. On clean, curated still images the cascade is level with its own ResNet-50 backbone and a little below the best model; with clean, near-identical frames the temporal stage has nothing extra to exploit. The advantage of the design shows on degraded frames, which is the next slide.`);
 
   // ------------------------------------------------------------------ 8 multi-database
   const dss = ["gastrovision"].filter((d) => J(`${d}_proposed.json`));
@@ -279,7 +281,7 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
   s.addNotes("GastroVision has many more classes and strong imbalance, so balanced accuracy and MCC matter more than accuracy. Classes with fewer than 30 images were dropped because they cannot be split into train, validation and test.");
 
   // ------------------------------------------------------------------ 9 robustness (native chart)
-  s = content("Artifacts break single-frame models, not ours", "Results");
+  s = content("Artifacts break single-frame models, not the cascade", "Results");
   if (rb && kvp) {
     const conds = ["clean", "transient_0", "transient_1", "transient_2", "transient_3", "stream_p30"];
     const labs = ["Clean", "Motion blur", "Defocus", "Specular flash", "Noise / occlusion", "Random stream"];
@@ -304,6 +306,26 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
   }
   s.addNotes("This is the key result. When only the current frame is blurred, flashed or occluded, every single-frame model loses a large share of its accuracy because it has nothing else to look at. The temporal model keeps its clean accuracy because the attention learns to ignore corrupted frames, with no frame-quality labels.");
 
+  // ------------------------------------------------------------------ 9b demo clips (animated GIF)
+  const GIF = path.join(FIG, "demo_clips.gif");
+  if (fs.existsSync(GIF)) {
+    s = content("Demo: single frame vs. the whole clip", "Results");
+    const gb = fs.readFileSync(GIF), ga = gb.readUInt16LE(6) / gb.readUInt16LE(8); // GIF logical screen size
+    const gh = 5.45, gw = gh * ga;
+    s.addImage({ path: GIF, altText: "Animated synthetic 5-frame clips with single-frame and proposed predictions", x: 0.6, y: 1.4, w: gw, h: gh });
+    const demo = [
+      ["What you see", "Four Kvasir test images turned into 5-frame clips. The current frame t is clean, blurred, flashed or occluded."],
+      ["Single frame (ResNet-50)", "Sees only frame t. It is right on the clean clip and wrong on all three corrupted ones."],
+      ["Proposed cascade", "Sees all 5 frames. The Bi-LSTM gives the corrupted frame almost zero attention (0.00) and keeps the correct class."],
+    ];
+    demo.forEach(([h, b], i) => {
+      txt(s, h, { x: gw + 1.1, y: 1.55 + i * 1.75, w: 12.7 - gw - 1.1, h: 0.45, fontSize: 18, bold: true, color: i === 2 ? C.accent1 : C.text2, objectName: `demo-head-${i}` });
+      txt(s, b, { x: gw + 1.1, y: 2.0 + i * 1.75, w: 12.7 - gw - 1.1, h: 1.1, fontSize: 15, color: C.text1, valign: "top", objectName: `demo-body-${i}` });
+    });
+    txt(s, "Illustrative examples; the aggregate numbers are on the previous slide.", { x: gw + 1.1, y: 6.45, w: 12.7 - gw - 1.1, h: 0.4, fontSize: 12, italic: true, color: C.accent5, objectName: "demo-note" });
+    s.addNotes("The animation plays in slideshow mode. Walk through one panel: the single-frame model only sees the corrupted current frame and guesses a normal landmark, while the Bi-LSTM down-weights that frame and keeps the right diagnosis from the four clean neighbours. These are hand-picked illustrations; the robustness chart has the averages.");
+  }
+
   // ------------------------------------------------------------------ 10 why: attention + ablation
   s = content("Why it works: attention ignores corrupted frames", "Results");
   picture(s, "fig_attention", { x: 0.6, y: 1.45, w: 7.4, h: 3.0 });
@@ -321,20 +343,20 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
   }
   txt(s, "Gating on the current frame alone lets a flash push a lesion below τ; averaging the gate score over the 5-frame buffer removes that failure at no extra cost.",
     { x: 0.6, y: 4.6, w: 7.4, h: 1.2, fontSize: 15, color: C.text1, valign: "top", objectName: "ablation-note" });
-  s.addNotes("Ablation: temporal aggregation removes most of the artifact sensitivity. On our synthetic clips, simple mean pooling is about as good as the Bi-LSTM because neighbouring frames are near-duplicates; the Bi-LSTM additionally tells us which frames it trusted. Gating on the current frame alone was a weak point; the smoothed gate fixes it.");
+  s.addNotes("Ablation: temporal aggregation removes most of the artifact sensitivity. On the synthetic clips, simple mean pooling is about as good as the Bi-LSTM because neighbouring frames are near-duplicates; the Bi-LSTM additionally reveals which frames it trusted. Gating on the current frame alone was a weak point; the smoothed gate fixes it.");
 
   // ------------------------------------------------------------------ 11 efficiency
-  s = content("Efficiency: what the gate buys", "Results");
+  s = content("Efficiency: less compute, not yet more speed", "Results");
   picture(s, "fig_prevalence", { x: 0.6, y: 1.45, w: 8.2, h: 3.3 });
   const cc = cascadeCost("kvasir"), c90 = cascadeCost("kvasir", 0.9);
   if (cc && eff && kvp) {
     stat(s, 9.2, 1.5, 3.5, `${pct(kvp.conditions.clean._gate.gate_recall_abn)}%`, `of abnormal test frames pass the gate (τ = ${kvp.tau.toFixed(2)})`, C.accent1, "eff-recall");
     stat(s, 9.2, 3.2, 3.5, `${cc.gmacs.toFixed(2)}`, `GMACs per frame on Kvasir vs ${eff.resnet50.gmacs.toFixed(2)} for ResNet-50 on every frame`, C.text2, "eff-gmacs");
-    stat(s, 9.2, 4.9, 3.5, `${c90.gpu_fps.toFixed(0)} FPS`, `expected GPU speed at 90% normal frames (ResNet-50 on every frame: ${eff.resnet50.fps.toFixed(0)} FPS)`, C.accent2, "eff-fps");
+    stat(s, 9.2, 4.9, 3.5, `${cc.gpu_fps.toFixed(0)} FPS`, `expected GPU speed on Kvasir (ResNet-50 on every frame: ${eff.resnet50.fps.toFixed(0)} FPS; ${c90.gpu_fps.toFixed(0)} FPS at 90% normal frames)`, C.accent2, "eff-fps");
   }
-  txt(s, cc && eff ? `At Kvasir's balanced class mix the cascade only breaks even on the GPU (${cc.gpu_fps.toFixed(0)} vs ${eff.resnet50.fps.toFixed(0)} FPS); the gain grows as normal frames dominate, as in real screening video. On this CPU, PyTorch's depthwise kernels are slow, so the gate does not pay off there.` : "",
+  txt(s, cc && eff ? `The gate cuts compute (GMACs), but at batch 1 the GPU is limited by per-layer launch overhead: the MobileNetV2 gate alone takes ${eff.mobilenetv2.latency_ms.toFixed(1)} ms vs ${eff.resnet50.latency_ms.toFixed(1)} ms for ResNet-50, so the cascade is slower in wall-clock time (${cc.gpu_fps.toFixed(0)} vs ${eff.resnet50.fps.toFixed(0)} FPS) though still above video rate. A more specific gate or an optimised mobile runtime is needed for a real speed-up.` : "",
     { x: 0.6, y: 4.85, w: 8.2, h: 1.4, fontSize: 15, italic: true, color: C.accent5, valign: "top", objectName: "eff-caveat" });
-  s.addNotes("The gate keeps over 99% of abnormal frames. Kvasir is class-balanced, so only a quarter of frames are bypassed and the cascade merely breaks even with ResNet-50 on the GPU while adding temporal verification. Real screening video is mostly normal mucosa, where the saving is much larger (right panel: GMACs fall towards the MobileNetV2 cost). Be upfront that on the CPU MobileNetV2 is unexpectedly slow in PyTorch, so we do not claim a CPU speed-up.");
+  s.addNotes("The gate keeps over 99% of abnormal frames, and normal frames skip ResNet-50 and the Bi-LSTM, so the average compute per frame drops below ResNet-50 and keeps falling as normal frames dominate, as in real screening video (right panel). Be upfront that this is a compute saving, not a speed-up: at batch size 1 the GPU time is dominated by kernel-launch overhead, so the small gate costs almost as much time as ResNet-50 and the cascade is slower in FPS, although still faster than a 25-30 FPS video feed. The gate only lets about two thirds of normal frames skip; a more specific gate or a fused mobile runtime would turn the saving into speed. On the CPU MobileNetV2 is also slow in PyTorch, so no CPU speed-up is claimed either.");
 
   // ------------------------------------------------------------------ 12 cross-db + Grad-CAM
   s = content("Unseen hospitals and explainability", "Results");
@@ -357,7 +379,7 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
   const concl = [
     ["Accurate", kv.proposed ? `${pct(kv.proposed.acc)}% accuracy and ${pct(kv.proposed.mcc)}% MCC on Kvasir v2 (best baseline: ${NAMES[bestBase]}, ${pct(kv[bestBase].acc)}%)` : ""],
     ["Robust", "keeps its clean accuracy when frames are blurred, flashed or occluded; single-frame CNNs do not"],
-    ["Efficient", "≥ 99% of abnormal frames pass the gate; normal frames skip ResNet-50 and the Bi-LSTM"],
+    ["Lighter", "≥ 99% of abnormal frames pass the gate; normal frames skip ResNet-50 and the Bi-LSTM, cutting GMACs per frame"],
     ["Explainable", "Grad-CAM validated against expert masks on two external databases"],
   ];
   concl.forEach(([h, b], i) => {
@@ -366,7 +388,7 @@ const bestBase = Object.keys(kv).filter((m) => m !== "proposed").sort((a, b) => 
     txt(s, h, { x: 1.5, y, w: 2.2, h: 0.6, fontSize: 20, bold: true, color: C.background1, valign: "middle", objectName: `concl-head-${i}` });
     txt(s, b, { x: 3.7, y, w: 8.8, h: 0.6, fontSize: 16, color: C.background2, valign: "middle", objectName: `concl-body-${i}` });
   });
-  txt(s, "Next: validate on real endoscopic video (e.g. HyperKvasir videos), repeated-seed confidence intervals, rare gastric pathologies (early gastric cancer, ulcers).",
+  txt(s, "Next: validate on real endoscopic video (e.g. HyperKvasir videos), a more specific gate and an optimised runtime for a wall-clock speed-up, repeated-seed confidence intervals, rare gastric pathologies (early gastric cancer, ulcers).",
     { x: 0.8, y: 6.15, w: 11.7, h: 0.8, fontSize: 15, italic: true, color: C.accent4, objectName: "concl-next" });
   s.addNotes("Close with the four properties and the limitations: the clips are synthetic, so real video validation is the most important next step. Rare gastric classes like ulcers had too few images to include. Then take questions.");
 

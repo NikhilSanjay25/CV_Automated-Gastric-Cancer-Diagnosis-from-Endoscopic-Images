@@ -140,7 +140,7 @@ def fig_curves():
         r = J(f"kvasir_{tag}.json")
         if r:
             h = r["history"]; ep = [e["epoch"] for e in h]
-            axes[0].plot(ep, [e["val_acc"] * 100 for e in h], color=INK, ls=ls, label=NAMES[tag.split("_")[0]] + " (focal, ours)")
+            axes[0].plot(ep, [e["val_acc"] * 100 for e in h], color=INK, ls=ls, label=NAMES[tag.split("_")[0]] + " (focal, proposed)")
             axes[1].plot(ep, [e["val_loss"] for e in h], color=INK, ls=ls)
     axes[0].set_ylabel("Validation accuracy (%)"); axes[1].set_ylabel("Validation cross-entropy")
     for ax in axes: ax.set_xlabel("Epoch")

@@ -62,7 +62,7 @@ micro-averaged AUCs above 0.99 for all deep models on Kvasir.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{fig_perclass_f1.pdf}
+\includegraphics[width=0.9\linewidth]{fig_perclass_f1.pdf}
 \caption{Per-class F1 on Kvasir v2.}
 \label{fig:perclass}
 \end{figure}
@@ -114,7 +114,7 @@ distribution of weights (right) for clean versus corrupted frames.}
 \subsection{Ablation Study}
 Table~\ref{tab:ablation} isolates each component. (i) Replacing cross-entropy by focal loss changes clean Kvasir
 accuracy only marginally on this balanced database. (ii) Any form of temporal aggregation removes most of the artifact
-sensitivity of the single-frame model. Simple mean pooling of the per-frame probabilities is a strong baseline on our
+sensitivity of the single-frame model. Simple mean pooling of the per-frame probabilities is a strong baseline on the
 synthetic clips, because neighbouring frames are near-duplicates; the Bi-LSTM performs comparably while additionally
 providing interpretable attention weights and the capacity to model genuine appearance changes in real video.
 (iii) Routing on the \emph{current} frame only makes the gate itself the weak point: a flash or a dark occlusion can
@@ -129,11 +129,16 @@ The gate threshold is selected on validation data as the largest $\tau$ that kee
 $\ge$99.5\% (Fig.~\ref{fig:tau}); this gives $\tau=\Rtau$ on Kvasir, a test-set gate recall of \Rgaterec\% for
 abnormal frames and a bypass rate of \Rbypass\% of all frames (Table~\ref{tab:gate}). Measured on the idle M5 GPU at
 batch size 1, the gate costs \Rgatems~ms and Stages 2--3 cost \Rstagems~ms per frame, so the expected cost of the
-cascade at Kvasir's class mix is \Rcasms~ms (\Rcasfps~FPS) and \Rcasgmacs~GMACs, against \Rressinglems~ms and
-\Rgmacsresnet~GMACs for ResNet-50 on every frame: at this prevalence the cascade roughly breaks even, while adding the
-temporal verification for free. On the CPU, PyTorch's depthwise-convolution kernels for this ARM processor are
-inefficient (MobileNetV2 is slower than ResNet-50 despite needing 13$\times$ fewer MACs), so the gate brings no CPU
-wall-clock gain without an optimised mobile runtime; CPU figures are nevertheless reported in Table~\ref{tab:main}.
+cascade at Kvasir's class mix is \Rcasgmacs~GMACs, against \Rgmacsresnet~GMACs for ResNet-50 on every frame. The
+arithmetic saving does not carry over to wall-clock time. At batch size 1 the GPU run time is dominated by per-layer
+kernel-launch overhead rather than by arithmetic, so the MobileNetV2 gate, with 13$\times$ fewer MACs than
+ResNet-50, still takes \Rgateshare\% of a ResNet-50 pass. The expected cascade latency is therefore \Rcasms~ms
+(\Rcasfps~FPS) against \Rressinglems~ms (\Rfpsresnet~FPS) for ResNet-50 alone; the cascade would only be faster if
+fewer than \Rbreakevenpass\% of frames passed the gate. The cascade thus buys temporal verification and a lower
+compute budget, not a higher frame rate on this hardware; it still runs well above the 25--30~FPS of a standard
+endoscopy video feed. On the CPU, PyTorch's depthwise-convolution kernels for this ARM processor are also
+inefficient (MobileNetV2 is slower than ResNet-50), so the gate brings no CPU wall-clock gain either without an
+optimised mobile runtime; CPU figures are reported in Table~\ref{tab:main}.
 
 \begin{figure}[t]
 \centering
@@ -145,12 +150,15 @@ Dotted lines mark the selected $\tau$.}
 
 \maybeinput{tables/gate}
 
-The benefit of the cascade grows with the fraction of normal frames in the stream (Fig.~\ref{fig:prevalence}).
+The compute saving grows with the fraction of normal frames in the stream (Fig.~\ref{fig:prevalence}).
 Kvasir is a curated, class-balanced benchmark in which only 3 of 8 classes are normal, whereas most frames of a full
 screening examination show normal mucosa. With 80\% normal frames the expected cost falls to \Rcasgmacseighty~GMACs
-(\Rcasgpueighty~FPS on the GPU), and with 90\% normal frames to \Rcasgmacsninety~GMACs (\Rcasgpuninety~FPS), compared
-with \Rgmacsresnet~GMACs / \Rfpsresnet~FPS for ResNet-50 and \Rgmacsvitb~GMACs / \Rfpsvitb~FPS for ViT-B/16 applied
-to every frame. Fig.~\ref{fig:tradeoff} places all models in the accuracy--throughput plane.
+and with 90\% normal frames to \Rcasgmacsninety~GMACs, compared with \Rgmacsresnet~GMACs for ResNet-50 and
+\Rgmacsvitb~GMACs for ViT-B/16 applied to every frame. GPU throughput rises with prevalence as well
+(\Rcasgpueighty~FPS at 80\% and \Rcasgpuninety~FPS at 90\% normal frames) but stays below ResNet-50's
+\Rfpsresnet~FPS, because the gate's specificity of \Rgatespec\% still sends a third of normal frames on to Stage~2.
+A more specific gate, or a runtime that fuses the depthwise layers, is needed before the compute saving becomes a
+speed-up. Fig.~\ref{fig:tradeoff} places all models in the accuracy--throughput plane.
 
 \begin{figure*}[t]
 \centering
@@ -215,6 +223,7 @@ frames; the expert polyp mask is outlined in white. The map is scaled by the mod
 The temporal clips are synthesised from still images, so the study measures robustness to \emph{simulated}
 artifacts; evaluating on real annotated video (e.g.\ the HyperKvasir video collection \cite{borgli2020hyperkvasir}) is the most important next step.
 All networks were fine-tuned for a short, fixed budget on a single train/validation/test split; repeated runs with
-different seeds would provide confidence intervals. Rare classes with fewer than 30 images, including gastric
+different seeds would additionally quantify the variance caused by training randomness, which the bootstrap
+intervals of Table~\ref{tab:stats} do not capture. Rare classes with fewer than 30 images, including gastric
 ulcers in GastroVision, had to be excluded, which also limits the strength of the claims for rare gastric
 pathologies.

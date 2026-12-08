@@ -7,6 +7,10 @@ MCC on Kvasir v2, versus \Rbestbaseacc\% for \Rbestbase). Its
 advantage appears when frames are degraded: under transient motion blur, defocus, specular flashes or occlusion it
 keeps \Rrobtransient\% accuracy, whereas single-frame baselines fall to \Rrobbestbaseacc\% or less. A temporally
 smoothed gate retains $\ge$99\% of abnormal frames while skipping the expensive stages for normal ones, which cuts
-the average compute per frame and pays off increasingly as the share of normal frames grows, as in real examinations. Future work will
-validate the system on real endoscopic video, add repeated-seed confidence intervals, and extend the label set to
+the average compute per frame, increasingly so as the share of normal frames grows, as in real examinations. On the
+tested GPU this compute saving does not yet translate into a higher frame rate than ResNet-50, because batch-1 latency
+is dominated by launch overhead and the gate is not specific enough; the cascade still runs at \Rcasfps~FPS, above
+video rate. Future work will
+validate the system on real endoscopic video, improve the gate's specificity and deploy it with an optimised
+mobile runtime, add repeated-seed confidence intervals, and extend the label set to
 rare gastric pathologies such as early gastric cancer and ulcers.

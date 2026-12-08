@@ -118,6 +118,11 @@ Model & Acc. & Prec. & Rec. & F1 & Spec. & MCC & $\kappa$ & AUC & Params (M) & G
                 mac(f"cascpu{nm}", f"{c2['cpu_fps']:.1f}"); mac(f"casgpu{nm}", f"{c2['gpu_fps']:.0f}")
                 mac(f"casgmacs{nm}", f"{c2['gmacs']:.2f}")
             mac("ressinglems", f"{e['resnet50']['latency_ms']:.1f}")
+            # wall-clock view: gate latency relative to one ResNet-50 pass, and the largest gate pass rate at
+            # which the cascade would still be faster than running ResNet-50 on every frame (GPU, batch 1)
+            g_ms, r_ms, s_ms = e['mobilenetv2']['latency_ms'], e['resnet50']['latency_ms'], e['stage23']['gpu_ms']
+            mac("gateshare", f"{100 * g_ms / r_ms:.0f}")
+            mac("breakevenpass", f"{max(0.0, 100 * (r_ms - g_ms) / s_ms):.0f}")
         mac("tau", f"{p['tau']:.2f}"); mac("taucur", f"{p['tau_current_gate']:.2f}")
         g = p["conditions"]["clean"]["_gate"]
         mac("bypass", pct(g["bypass"], 1)); mac("gaterec", pct(g["gate_recall_abn"], 1)); mac("gatespec", pct(g["gate_spec_normal"], 1))
