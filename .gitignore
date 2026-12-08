@@ -1,6 +1,9 @@
 # Environments and dependencies (recreate with requirements.txt / npm install)
 .venv/
+venv/
 deck/node_modules/
+npm-debug.log*
+.env
 
 # Large or regenerable artefacts
 # data/: raw downloads + 224px caches (~25 GB), recreate with scripts/download_data.py + src/prepare_data.py
@@ -9,15 +12,40 @@ data/
 checkpoints/
 logs/
 results/kvasir_proposed_v1.json
+# still frame written by src/make_demo_video.py next to the GIF; not used by the paper, slides or poster
+paper/figures/demo_clips_final.png
+
+# LaTeX build by-products (the paper is built with tectonic, which leaves none; these cover pdflatex/latexmk)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
 
 # Local TLS bundle for the Kvasir download (rebuilt by scripts/download_data.py)
 .certs/
 
-# OS / Office lock files / Python caches
+# OS files (macOS / Windows)
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Office / LibreOffice lock files
 ~$*
+.~lock.*#
+
+# Python / Jupyter caches
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
+
+# Editor and local tool settings
+.vscode/
+.idea/
+.claude/settings.local.json
 
 # Teammate notebook dataset folder
 /kvasir-dataset
