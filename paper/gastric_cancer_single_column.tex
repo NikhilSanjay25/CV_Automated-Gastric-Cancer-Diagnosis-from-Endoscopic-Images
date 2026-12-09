@@ -1,0 +1,11 @@
+% Single-column version of the paper.
+% It reuses main.tex unchanged, so the two PDFs always have the same content.
+% Build:  cd paper && tectonic gastric_cancer_single_column.tex
+\let\origdocumentclass\documentclass
+\renewcommand{\documentclass}[2][]{%
+  \origdocumentclass[conference,onecolumn]{IEEEtran}%
+  \RequirePackage{etoolbox}%
+  % single-column figures were sized to the old column width; keep them a readable size
+  \AtBeginEnvironment{figure}{\setlength{\linewidth}{0.6\textwidth}\centering}%
+}
+\input{main}
